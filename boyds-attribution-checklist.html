@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boyd's of Texas — Attribution Implementation Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5F1E8;
+    --cream-mid: #EDE7D6;
+    --cream-dark: #D6CEBC;
+    --olive: #4A4A38;
+    --olive-light: #7A7A5E;
+    --olive-faint: #C8C8B0;
+    --ink: #1A1A14;
+    --ink-mid: #3A3A2A;
+    --gold: #B8963C;
+    --gold-light: #E8D4A0;
+    --white: #FDFCF8;
+  }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .page-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* Header */
+  .header {
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--cream-dark);
+    margin-bottom: 48px;
+  }
+
+  .brand-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--olive-light);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .header-sub {
+    font-size: 15px;
+    color: var(--olive-light);
+    font-weight: 300;
+  }
+
+  .progress-bar-wrap {
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .progress-bar-track {
+    flex: 1;
+    height: 4px;
+    background: var(--cream-dark);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--olive-light);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 40px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    background: var(--olive);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--cream);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .section-title-wrap {
+    flex: 1;
+  }
+
+  h2 {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--olive);
+  }
+
+  .section-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--olive-light);
+    margin-top: 2px;
+  }
+
+  .section-toggle {
+    font-size: 11px;
+    color: var(--olive-faint);
+    font-family: 'DM Mono', monospace;
+    transition: color 0.2s;
+  }
+
+  .section-header:hover .section-toggle { color: var(--olive-light); }
+
+  .section-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .section-items.collapsed {
+    display: none;
+  }
+
+  /* Item */
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--white);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .item:hover {
+    background: var(--white);
+    border-color: var(--cream-dark);
+  }
+
+  .item.done {
+    background: var(--cream-mid);
+    border-color: transparent;
+  }
+
+  .item.done .item-text {
+    text-decoration: line-through;
+    color: var(--olive-faint);
+  }
+
+  .checkbox {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--cream-dark);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .item.done .checkbox {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .checkmark {
+    display: none;
+    width: 10px;
+    height: 10px;
+  }
+
+  .item.done .checkmark { display: block; }
+
+  .item-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-mid);
+    transition: color 0.15s;
+  }
+
+  /* 30-Day Timeline */
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .timeline-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .week-card {
+    background: var(--white);
+    border: 1px solid var(--cream-dark);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .week-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .week-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .week-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: background 0.1s;
+  }
+
+  .week-item:hover { background: var(--cream-mid); }
+
+  .week-cb {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--cream-dark);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .week-item.done .week-cb {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .week-item.done .week-text {
+    text-decoration: line-through;
+    color: var(--olive-faint);
+  }
+
+  .week-cb-mark { display: none; }
+  .week-item.done .week-cb-mark { display: block; }
+
+  .week-text {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-mid);
+  }
+
+  /* Tools Section */
+  .tools-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 16px;
+  }
+
+  .tool-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--white);
+    border: 1px solid var(--cream-dark);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--ink-mid);
+  }
+
+  .tool-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Summary bar */
+  .summary-bar {
+    position: sticky;
+    bottom: 24px;
+    margin-top: 48px;
+    background: var(--ink);
+    color: var(--cream);
+    border-radius: 10px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 8px 32px rgba(26,26,20,0.2);
+  }
+
+  .summary-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .summary-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+
+  .summary-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--olive-faint);
+    margin-top: 4px;
+  }
+
+  .summary-divider {
+    width: 1px;
+    height: 36px;
+    background: var(--olive);
+  }
+
+  .reset-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--olive-faint);
+    background: none;
+    border: 1px solid var(--olive);
+    border-radius: 4px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .reset-btn:hover { color: var(--cream); border-color: var(--olive-faint); }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header class="header">
+    <p class="brand-label">Boyd's of Texas</p>
+    <h1>Attribution Implementation<br>Checklist</h1>
+    <p class="header-sub">Shopify · Klaviyo · Meta · TikTok · Google</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="globalFill"></div>
+      </div>
+      <span class="progress-label" id="globalPct">0 / 0</span>
+    </div>
+  </header>
+
+  <!-- FOUNDATION -->
+  <div class="section" data-section="foundation">
+    <div class="section-header" onclick="toggleSection('foundation')">
+      <div class="section-icon">
+        <svg viewBox="0 0 16 16"><rect x="2" y="10" width="12" height="4" rx="1"/><rect x="4" y="5" width="8" height="4" rx="1"/><rect x="6" y="1" width="4" height="3" rx="1"/></svg>
+      </div>
+      <div class="section-title-wrap">
+        <h2>Foundation</h2>
+        <div class="section-count" id="count-foundation">0 / 7 complete</div>
+      </div>
+      <span class="section-toggle" id="toggle-foundation">▲</span>
+    </div>
+    <div class="section-items" id="items-foundation">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Create a master UTM naming sheet and lock the naming conventions.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Standardize utm_source values across all traffic-driving channels.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Standardize utm_medium values across all traffic-driving channels.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Standardize utm_campaign naming so campaign names are not freestyled.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Standardize utm_content naming for creative, placement, and message-level tracking.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Create a channel naming map for Klaviyo email, Klaviyo SMS, Meta paid, Instagram organic, TikTok paid, TikTok organic, Google paid, PR, and creators.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Audit every currently used outbound link source and note where UTM tagging is missing.</span></div>
+    </div>
+  </div>
+
+  <!-- SHOPIFY -->
+  <div class="section" data-section="shopify">
+    <div class="section-header" onclick="toggleSection('shopify')">
+      <div class="section-icon">
+        <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><polyline points="2,7 14,7"/><line x1="5" y1="10" x2="7" y2="10"/><line x1="9" y1="10" x2="11" y2="10"/></svg>
+      </div>
+      <div class="section-title-wrap">
+        <h2>Shopify Cleanup</h2>
+        <div class="section-count" id="count-shopify">0 / 10 complete</div>
+      </div>
+      <span class="section-toggle" id="toggle-shopify">▲</span>
+    </div>
+    <div class="section-items" id="items-shopify">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Audit all current pixels, scripts, and sales channel integrations in Shopify.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Identify and remove duplicate Meta pixel implementations.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Identify and remove duplicate Google tag implementations.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Identify any leftover hardcoded theme scripts tied to older tracking setups.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Review Shopify Customer Events and list every installed app pixel.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Set critical app pixels to Always on where appropriate.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Test key app pixels with Shopify Pixel Helper.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Treat Shopify as the order and revenue ledger, not the universal attribution truth source.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Build Shopify reporting views for orders by UTM source, UTM medium, campaign, and unattributed or direct traffic.</span></div>
+    </div>
+  </div>
+
+  <!-- KLAVIYO -->
+  <div class="section" data-section="klaviyo">
+    <div class="section-header" onclick="toggleSection('klaviyo')">
+      <div class="section-icon">
+        <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="9" rx="1"/><polyline points="2,5 8,9 14,5"/></svg>
+      </div>
+      <div class="section-title-wrap">
+        <h2>Klaviyo Setup</h2>
+        <div class="section-count" id="count-klaviyo">0 / 8 complete</div>
+      </div>
+      <span class="section-toggle" id="toggle-klaviyo">▲</span>
+    </div>
+    <div class="section-items" id="items-klaviyo">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Turn on global UTM tracking in Klaviyo.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Set utm_source to klaviyo.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Set utm_medium to Message type so email and SMS remain separate.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Review all key campaigns and flows to ensure links inherit or contain the correct UTMs.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Standardize campaign and flow naming inside Klaviyo for reporting consistency.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Prepare SMS naming conventions now before SMS launches.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Keep Klaviyo revenue reporting separate from Shopify revenue attribution when reviewing performance.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Treat Customer Hub as a service and first-party data layer, not as an attribution fix.</span></div>
+    </div>
+  </div>
+
+  <!-- META -->
+  <div class="section" data-section="meta">
+    <div class="section-header" onclick="toggleSection('meta')">
+      <div class="section-icon">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M5 8 Q6 5 8 8 Q10 11 11 8"/></svg>
+      </div>
+      <div class="section-title-wrap">
+        <h2>Meta Setup</h2>
+        <div class="section-count" id="count-meta">0 / 7 complete</div>
+      </div>
+      <span class="section-toggle" id="toggle-meta">▲</span>
+    </div>
+    <div class="section-items" id="items-meta">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Use the official Shopify Facebook and Instagram channel integration.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Turn on customer data sharing in Shopify for Meta.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Set data sharing to Enhanced or Maximum.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Confirm Conversions API plus Pixel are both active.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Remove any older or duplicate Meta implementations outside the official channel setup.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Ensure all Meta destination URLs use the approved UTM structure.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Use Meta Ads Manager for optimization, not as the final truth source for profitability.</span></div>
+    </div>
+  </div>
+
+  <!-- TIKTOK -->
+  <div class="section" data-section="tiktok">
+    <div class="section-header" onclick="toggleSection('tiktok')">
+      <div class="section-icon">
+        <svg viewBox="0 0 16 16"><path d="M9 2 C9 5 12 6 14 6 V8 C12 8 10 7 9 6 V11 C9 13 7 14 5.5 13 C4 12 3.5 10 4.5 9 C5.5 8 7.5 8.5 8 10"/></svg>
+      </div>
+      <div class="section-title-wrap">
+        <h2>TikTok Setup</h2>
+        <div class="section-count" id="count-tiktok">0 / 8 complete</div>
+      </div>
+      <span class="section-toggle" id="toggle-tiktok">▲</span>
+    </div>
+    <div class="section-items" id="items-tiktok">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Use the official TikTok and Shopify integration if viable for the store setup.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Enable TikTok Pixel.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Enable TikTok Events API or server-side event sharing where available.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Turn on Advanced Matching if available.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Confirm TTCLID is preserved on landing page URLs.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Ensure all TikTok ad destination URLs use the approved UTM structure.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Verify View Content, Add to Cart, Initiate Checkout, Add Payment Info, and Purchase are firing correctly.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Use TikTok Events Manager diagnostics to confirm event quality.</span></div>
+    </div>
+  </div>
+
+  <!-- GOOGLE / GA4 -->
+  <div class="section" data-section="google">
+    <div class="section-header" onclick="toggleSection('google')">
+      <div class="section-icon">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><polyline points="8,5 8,8 10,10"/></svg>
+      </div>
+      <div class="section-title-wrap">
+        <h2>Google &amp; GA4 Setup</h2>
+        <div class="section-count" id="count-google">0 / 8 complete</div>
+      </div>
+      <span class="section-toggle" id="toggle-google">▲</span>
+    </div>
+    <div class="section-items" id="items-google">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Use the Google and YouTube app rather than building around GTM in Shopify custom pixels.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Connect GA4 through the recommended Shopify-compatible setup.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Connect Google Ads if search or shopping campaigns will run.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Turn on enhanced conversions where available.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Avoid making GTM inside Shopify custom pixels the primary measurement backbone.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Build GA4 views for sessions by source and medium, landing pages, purchase events, first user source, and session source.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Review site search tracking and improve it if current search term reporting is weak.</span></div>
+    </div>
+  </div>
+
+  <!-- NON-PIXEL ATTRIBUTION -->
+  <div class="section" data-section="nonpixel">
+    <div class="section-header" onclick="toggleSection('nonpixel')">
+      <div class="section-icon">
+        <svg viewBox="0 0 16 16"><path d="M8 2 C5 2 3 4 3 7 C3 9 4 10 5 11 L5 13 L11 13 L11 11 C12 10 13 9 13 7 C13 4 11 2 8 2 Z"/><line x1="6" y1="13" x2="10" y2="13"/></svg>
+      </div>
+      <div class="section-title-wrap">
+        <h2>Non-Pixel Attribution</h2>
+        <div class="section-count" id="count-nonpixel">0 / 4 complete</div>
+      </div>
+      <span class="section-toggle" id="toggle-nonpixel">▲</span>
+    </div>
+    <div class="section-items" id="items-nonpixel">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Add a post-purchase survey asking how the customer first heard about Boyd's.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Add answer options for Instagram, TikTok, Google Search, Friend or Word of Mouth, Boutique or Retail Store, Press or Article, Gifted or Recommendation, Email, and Other.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Add a second optional question asking what made the customer buy today.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Review post-purchase survey responses weekly to identify dark social and unattributed demand.</span></div>
+    </div>
+  </div>
+
+  <!-- WEEKLY REPORTING -->
+  <div class="section" data-section="reporting">
+    <div class="section-header" onclick="toggleSection('reporting')">
+      <div class="section-icon">
+        <svg viewBox="0 0 16 16"><polyline points="2,12 5,8 8,10 11,5 14,7"/><line x1="2" y1="14" x2="14" y2="14"/></svg>
+      </div>
+      <div class="section-title-wrap">
+        <h2>Weekly Reporting Rhythm</h2>
+        <div class="section-count" id="count-reporting">0 / 6 complete</div>
+      </div>
+      <span class="section-toggle" id="toggle-reporting">▲</span>
+    </div>
+    <div class="section-items" id="items-reporting">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Build a weekly Shopify review covering orders by UTM source, UTM medium, campaign, sessions by source, and direct or none revenue.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Build a weekly Klaviyo review covering campaign revenue, flow revenue, click rate, placed order rate, and email versus SMS once SMS launches.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Build a weekly Meta review covering spend, purchases, cost per purchase, and top campaign-level performance.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Build a weekly TikTok review covering spend, purchases, CPA, and event match quality.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Build a weekly survey review covering top discovery sources and qualitative purchase drivers.</span></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><svg class="checkmark" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="item-text">Use one weekly operating review to compare all five views without trying to force exact dollar reconciliation across platforms.</span></div>
+    </div>
+  </div>
+
+  <!-- 30-DAY EXECUTION -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('timeline')">
+      <div class="section-icon">
+        <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1"/><line x1="5" y1="2" x2="5" y2="5"/><line x1="11" y1="2" x2="11" y2="5"/><line x1="2" y1="7" x2="14" y2="7"/></svg>
+      </div>
+      <div class="section-title-wrap">
+        <h2>30-Day Execution Order</h2>
+        <div class="section-count" id="count-timeline">0 / 17 complete</div>
+      </div>
+      <span class="section-toggle" id="toggle-timeline">▲</span>
+    </div>
+    <div class="section-items" id="items-timeline">
+      <div class="timeline-grid">
+        <div class="week-card">
+          <p class="week-label">Week 1</p>
+          <div class="week-items" id="week1">
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Audit all existing pixels, apps, scripts, and current outbound link structures.</span></div>
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Remove duplicate Meta and Google implementations.</span></div>
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Create and approve the UTM naming sheet.</span></div>
+          </div>
+        </div>
+        <div class="week-card">
+          <p class="week-label">Week 2</p>
+          <div class="week-items" id="week2">
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Turn on Klaviyo global UTM tracking.</span></div>
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Standardize campaign and flow link tagging.</span></div>
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Audit Shopify Customer Events and set critical pixels to Always on.</span></div>
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Test app pixels with Shopify Pixel Helper.</span></div>
+          </div>
+        </div>
+        <div class="week-card">
+          <p class="week-label">Week 3</p>
+          <div class="week-items" id="week3">
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Reconfigure Meta to Enhanced or Maximum data sharing.</span></div>
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Verify Meta Pixel plus Conversions API behavior.</span></div>
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Configure TikTok Pixel, Events API, Advanced Matching, and TTCLID handling.</span></div>
+          </div>
+        </div>
+        <div class="week-card">
+          <p class="week-label">Week 4</p>
+          <div class="week-items" id="week4">
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Configure Google and YouTube app plus GA4.</span></div>
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Build weekly reporting views.</span></div>
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Launch the post-purchase survey.</span></div>
+            <div class="week-item" onclick="toggleWeek(this)"><div class="week-cb"><svg class="week-cb-mark" viewBox="0 0 10 10" width="8" height="8"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="week-text">Begin the weekly attribution operating review.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLS TO CONSIDER -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg viewBox="0 0 16 16"><path d="M3 13 L6 10 L4 8 L3 13 Z"/><line x1="6" y1="10" x2="13" y2="3"/><line x1="11" y1="3" x2="13" y2="5"/></svg>
+      </div>
+      <div class="section-title-wrap">
+        <h2>Tools to Consider After Cleanup</h2>
+      </div>
+    </div>
+    <div class="tools-list">
+      <div class="tool-item"><div class="tool-dot"></div>Decide whether a post-purchase survey tool should be added immediately.</div>
+      <div class="tool-item"><div class="tool-dot"></div>Decide whether a server-side relay layer such as Littledata is needed after instrumentation cleanup.</div>
+      <div class="tool-item"><div class="tool-dot"></div>Delay any major multi-touch attribution platform until the instrumentation is clean and media spend is large enough to justify it.</div>
+      <div class="tool-item"><div class="tool-dot"></div>Avoid buying expensive attribution software before validating that the current setup has been correctly implemented.</div>
+    </div>
+  </div>
+
+  <!-- Summary Bar -->
+  <div class="summary-bar">
+    <div class="summary-stat">
+      <span class="summary-num" id="sumDone">0</span>
+      <span class="summary-lbl">Complete</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-stat">
+      <span class="summary-num" id="sumRemain">0</span>
+      <span class="summary-lbl">Remaining</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-stat">
+      <span class="summary-num" id="sumPct">0%</span>
+      <span class="summary-lbl">Progress</span>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">Reset</button>
+  </div>
+
+</div>
+
+<script>
+const SECTIONS = [
+  { id: 'foundation', total: 7 },
+  { id: 'shopify', total: 10 },
+  { id: 'klaviyo', total: 8 },
+  { id: 'meta', total: 7 },
+  { id: 'tiktok', total: 8 },
+  { id: 'google', total: 7 },
+  { id: 'nonpixel', total: 4 },
+  { id: 'reporting', total: 6 },
+  { id: 'timeline', total: 17 }
+];
+
+function toggle(el) {
+  el.classList.toggle('done');
+  updateAll();
+}
+
+function toggleWeek(el) {
+  el.classList.toggle('done');
+  updateTimeline();
+  updateGlobal();
+}
+
+function updateAll() {
+  SECTIONS.forEach(s => {
+    if (s.id !== 'timeline') {
+      const items = document.querySelectorAll(`#items-${s.id} .item`);
+      const done = document.querySelectorAll(`#items-${s.id} .item.done`).length;
+      const el = document.getElementById(`count-${s.id}`);
+      if (el) el.textContent = `${done} / ${items.length} complete`;
+    }
+  });
+  updateGlobal();
+}
+
+function updateTimeline() {
+  const all = document.querySelectorAll('.week-item');
+  const done = document.querySelectorAll('.week-item.done').length;
+  const el = document.getElementById('count-timeline');
+  if (el) el.textContent = `${done} / ${all.length} complete`;
+}
+
+function updateGlobal() {
+  const allItems = document.querySelectorAll('.item, .week-item');
+  const doneItems = document.querySelectorAll('.item.done, .week-item.done');
+  const total = allItems.length;
+  const done = doneItems.length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById('globalFill').style.width = pct + '%';
+  document.getElementById('globalPct').textContent = `${done} / ${total}`;
+  document.getElementById('sumDone').textContent = done;
+  document.getElementById('sumRemain').textContent = total - done;
+  document.getElementById('sumPct').textContent = pct + '%';
+}
+
+function toggleSection(id) {
+  const items = document.getElementById(`items-${id}`);
+  const toggle = document.getElementById(`toggle-${id}`);
+  if (!items) return;
+  const collapsed = items.classList.toggle('collapsed');
+  if (toggle) toggle.textContent = collapsed ? '▼' : '▲';
+}
+
+function resetAll() {
+  document.querySelectorAll('.item.done, .week-item.done').forEach(el => el.classList.remove('done'));
+  updateAll();
+  updateTimeline();
+  updateGlobal();
+}
+
+// Initialize counts
+updateAll();
+updateTimeline();
+updateGlobal();
+</script>
+</body>
+</html>
